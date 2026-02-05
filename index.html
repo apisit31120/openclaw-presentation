@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เจาะลึก Open Claw (Open WebUI)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --bg-white: #ffffff;
+            --bg-light: #f8fafc;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: var(--bg-white);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            font-weight: 600;
+            font-size: 1.25rem;
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary);
+        }
+
+        /* Slides */
+        .slide {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6rem 2rem 4rem;
+            position: relative;
+        }
+
+        .slide-content {
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .slide-number {
+            position: absolute;
+            top: 6rem;
+            right: 2rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 600;
+            margin-bottom: 2rem;
+            color: var(--text-dark);
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .subtitle {
+            font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+            color: var(--text-muted);
+            font-weight: 300;
+            margin-bottom: 2rem;
+        }
+
+        /* Slide 1: Title */
+        .slide-title {
+            text-align: center;
+        }
+
+        .slide-title .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            font-size: 2.5rem;
+            color: white;
+            box-shadow: 0 20px 40px rgba(37, 99, 235, 0.3);
+        }
+
+        .slide-title h1 {
+            background: linear-gradient(135deg, var(--text-dark) 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tagline {
+            display: inline-block;
+            padding: 0.75rem 2rem;
+            background: var(--bg-light);
+            border-radius: 50px;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-top: 1rem;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-light);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Lists */
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-list li {
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+
+        .feature-list .icon {
+            width: 32px;
+            height: 32px;
+            background: var(--bg-light);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        /* Pros & Cons */
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .pros, .cons {
+            padding: 2rem;
+            border-radius: 16px;
+        }
+
+        .pros {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            border: 1px solid #86efac;
+        }
+
+        .cons {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            border: 1px solid #fca5a5;
+        }
+
+        .pros h3 {
+            color: #166534;
+        }
+
+        .cons h3 {
+            color: #991b1b;
+        }
+
+        .pros .icon, .cons .icon {
+            background: white;
+        }
+
+        /* Comparison Table */
+        .compare-table {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .compare-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .compare-row:last-child {
+            border-bottom: none;
+        }
+
+        .compare-header {
+            background: var(--bg-light);
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .compare-cell {
+            padding: 1.5rem;
+        }
+
+        .compare-cell:first-child {
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .check {
+            color: #22c55e;
+        }
+
+        .cross {
+            color: #ef4444;
+        }
+
+        /* Use Cases */
+        .use-case {
+            background: linear-gradient(135deg, var(--bg-light) 0%, white 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .use-case::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--primary), var(--primary-light));
+        }
+
+        .use-case h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .use-case .badge {
+            background: var(--primary);
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        /* Final Slide */
+        .slide-final {
+            background: linear-gradient(135deg, var(--text-dark) 0%, #334155 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .slide-final h2 {
+            color: white;
+        }
+
+        .slide-final .subtitle {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 500;
+            margin-top: 2rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.4);
+        }
+
+        /* Scroll Indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+            color: var(--text-muted);
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+
+            .compare-row {
+                grid-template-columns: 1fr;
+            }
+
+            .compare-header {
+                display: none;
+            }
+
+            .compare-cell::before {
+                content: attr(data-label);
+                font-weight: 600;
+                display: block;
+                margin-bottom: 0.5rem;
+                color: var(--text-muted);
+                font-size: 0.75rem;
+                text-transform: uppercase;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-content">
+            <div class="nav-logo">🦅 Open Claw</div>
+            <div class="nav-links">
+                <a href="#slide1" class="active">หน้าแรก</a>
+                <a href="#slide2">คืออะไร</a>
+                <a href="#slide3">ข้อดี-เสีย</a>
+                <a href="#slide4">เปรียบเทียบ</a>
+                <a href="#slide5">เหมาะกับใคร</a>
+                <a href="#slide6">ใช้ทำอะไร</a>
+                <a href="#slide7">Use Cases</a>
+                <a href="#slide8">สรุป</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Slide 1: Title -->
+    <section id="slide1" class="slide slide-title">
+        <span class="slide-number">01 / 08</span>
+        <div class="slide-content">
+            <div class="logo">🦅</div>
+            <h1>เจาะลึก Open Claw</h1>
+            <p class="subtitle">(Open WebUI)</p>
+            <p style="font-size: 1.5rem; color: var(--text-dark); margin-bottom: 2rem;">
+                อิสระแห่งการใช้ AI ที่คุณควบคุมได้ 100%
+            </p>
+            <span class="tagline">Your AI · Your Control · Your Data</span>
+        </div>
+        <div class="scroll-indicator">
+            <i class="fas fa-chevron-down"></i>
+        </div>
+    </section>
+
+    <!-- Slide 2: What is Open Claw -->
+    <section id="slide2" class="slide" style="background: var(--bg-light);">
+        <span class="slide-number">02 / 08</span>
+        <div class="slide-content">
+            <h2>Open Claw คืออะไร?</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-icon">🖥️</div>
+                    <h3>Interface สำหรับรัน AI</h3>
+                    <p>มันคือ "หน้าบ้าน" สำหรับรัน AI (LLM) แบบ Open Source ที่ช่วยให้เราใช้งานโมเดลต่างๆ ได้ง่ายขึ้น</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🏠</div>
+                    <h3>ChatGPT ส่วนตัว</h3>
+                    <p>เปลี่ยนคอมพิวเตอร์ที่บ้าน หรือ Server บริษัท ให้เป็นเหมือน ChatGPT ส่วนตัวที่ควบคุมได้เอง</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🧠</div>
+                    <h3>รองรับโมเดลชั้นนำ</h3>
+                    <p>เชื่อมต่อกับโมเดลเก่งๆ ได้หลากหลาย เช่น Llama 3, Claude, GPT-4 และอื่นๆ</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 3: Pros & Cons -->
+    <section id="slide3" class="slide">
+        <span class="slide-number">03 / 08</span>
+        <div class="slide-content">
+            <h2>ข้อดี vs ข้อเสีย</h2>
+            <div class="comparison">
+                <div class="pros">
+                    <h3><i class="fas fa-check-circle"></i> ข้อดี</h3>
+                    <ul class="feature-list">
+                        <li>
+                            <span class="icon"><i class="fas fa-shield-alt"></i></span>
+                            <div>
+                                <strong>Privacy สูง</strong>
+                                <p>ข้อมูลความลับบริษัทไม่หลุดออกไปข้างนอก</p>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="icon"><i class="fas fa-coins"></i></span>
+                            <div>
+                                <strong>ไม่มีค่าใช้จ่ายรายเดือน</strong>
+                                <p>ใช้โมเดล Open Source ฟรี ไม่ต้องจ่าย Subscription</p>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="icon"><i class="fas fa-sliders-h"></i></span>
+                            <div>
+                                <strong>ควบคุมได้เต็มที่</strong>
+                                <p>ปรับแต่งหน้าตาและระบบข้างหลังได้อิสระตามต้องการ</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="cons">
+                    <h3><i class="fas fa-exclamation-triangle"></i> ข้อเสีย</h3>
+                    <ul class="feature-list">
+                        <li>
+                            <span class="icon"><i class="fas fa-cogs"></i></span>
+                            <div>
+                                <strong>ต้องติดตั้งเอง</strong>
+                                <p>ต้องมีความรู้พื้นฐานในการติดตั้งครั้งแรก</p>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="icon"><i class="fas fa-microchip"></i></span>
+                            <div>
+                                <strong>ต้องใช้ฮาร์ดแวร์ที่ดี</strong>
+                                <p>หากรันแบบ Local ต้องใช้คอมที่มี GPU ความเร็วสูง</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 4: Comparison -->
+    <section id="slide4" class="slide" style="background: var(--bg-light);">
+        <span class="slide-number">04 / 08</span>
+        <div class="slide-content">
+            <h2>ความแตกต่างจาก AI ทั่วไป</h2>
+            <div class="compare-table">
+                <div class="compare-row compare-header">
+                    <div class="compare-cell">หัวข้อ</div>
+                    <div class="compare-cell">AI ทั่วไป</div>
+                    <div class="compare-cell">Open Claw</div>
+                </div>
+                <div class="compare-row">
+                    <div class="compare-cell" data-label="หัวข้อ"><strong>1. ความเป็นส่วนตัว</strong></div>
+                    <div class="compare-cell" data-label="AI ทั่วไป">
+                        <i class="fas fa-times cross"></i> ข้อมูลถูกเก็บไปเทรนต่อ
+                    </div>
+                    <div class="compare-cell" data-label="Open Claw">
+                        <i class="fas fa-check check"></i> ข้อมูลอยู่ในเครื่อง 100%
+                    </div>
+                </div>
+                <div class="compare-row">
+                    <div class="compare-cell" data-label="หัวข้อ"><strong>2. การปรับแต่ง</strong></div>
+                    <div class="compare-cell" data-label="AI ทั่วไป">
+                        <i class="fas fa-times cross"></i> ปรับได้แค่ตามที่กำหนด
+                    </div>
+                    <div class="compare-cell" data-label="Open Claw">
+                        <i class="fas fa-check check"></i> เปลี่ยนโมเดลได้ทุกวัน
+                    </div>
+                </div>
+                <div class="compare-row">
+                    <div class="compare-cell" data-label="หัวข้อ"><strong>3. การเชื่อมต่อ</strong></div>
+                    <div class="compare-cell" data-label="AI ทั่วไป">
+                        <i class="fas fa-times cross"></i> จำกัดการเข้าถึงข้อมูลภายใน
+                    </div>
+                    <div class="compare-cell" data-label="Open Claw">
+                        <i class="fas fa-check check"></i> ดึงข้อมูลจากฐานข้อมูลบริษัทได้โดยตรง
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 5: Who is it for -->
+    <section id="slide5" class="slide">
+        <span class="slide-number">05 / 08</span>
+        <div class="slide-content">
+            <h2>เหมาะกับใคร?</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-icon">🏢</div>
+                    <h3>องค์กรที่ซีเรียสเรื่องข้อมูล</h3>
+                    <p>บริษัทที่ต้องการใช้ AI แต่กังวลเรื่องความลับของข้อมูลลูกค้าและธุรกิจ</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">⚡</div>
+                    <h3>สาย Productivity</h3>
+                    <p>คนที่อยากสร้าง AI Agents มาช่วยทำงานแทน เพิ่มประสิทธิภาพการทำงาน</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">👨‍💻</div>
+                    <h3>นักพัฒนา (Developers)</h3>
+                    <p>ต้องการ Build ระบบ AI ของตัวเอง หรือทดลองโมเดลใหม่ๆ ได้อิสระ</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">✍️</div>
+                    <h3>Content Creator</h3>
+                    <p>ใช้ AI ช่วยคิดงาน สร้างคอนเทนต์แบบส่วนตัว ไม่ต้องกังวลเรื่องลิขสิทธิ์</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 6: What can you do -->
+    <section id="slide6" class="slide" style="background: var(--bg-light);">
+        <span class="slide-number">06 / 08</span>
+        <div class="slide-content">
+            <h2>ใช้ทำอะไรได้บ้าง?</h2>
+            <ul class="feature-list">
+                <li>
+                    <span class="icon"><i class="fas fa-file-alt"></i></span>
+                    <div>
+                        <strong>Chat with Data</strong>
+                        <p>โยนไฟล์ PDF/Excel ของเราเข้าไปให้ AI ช่วยวิเคราะห์และสรุปข้อมูลได้ทันที</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="icon"><i class="fas fa-image"></i></span>
+                    <div>
+                        <strong>Image Generation</strong>
+                        <p>วาดรูปด้วย Stable Diffusion ในหน้าจอเดียวกัน ไม่ต้องสลับแอป</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="icon"><i class="fas fa-globe"></i></span>
+                    <div>
+                        <strong>Web Research</strong>
+                        <p>ให้ AI ช่วยสรุปเนื้อหาจาก Link เว็บไซต์ต่างๆ ได้โดยตรง</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="icon"><i class="fas fa-comments"></i></span>
+                    <div>
+                        <strong>Multi-Model Chat</strong>
+                        <p>ถามคำถามเดียว แต่ให้ AI 2-3 ตัวช่วยกันตอบเพื่อเปรียบเทียบผลลัพธ์</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Slide 7: Use Cases -->
+    <section id="slide7" class="slide">
+        <span class="slide-number">07 / 08</span>
+        <div class="slide-content">
+            <h2>Use Cases <span style="font-size: 1rem; color: var(--text-muted); font-weight: 400;">— Oat & น้องยี่ Style</span></h2>
+            
+            <div class="use-case">
+                <h3>
+                    🤖 "AI เลขาส่วนตัว"
+                    <span class="badge">Automation</span>
+                </h3>
+                <p>สรุปประชุมจากคลิปวิดีโอหรือเสียงอัดแบบอัตโนมัติ พร้อมสร้าง Action Items ให้ทันที</p>
+            </div>
+
+            <div class="use-case">
+                <h3>
+                    📚 "RAG Knowledge Base"
+                    <span class="badge">Enterprise</span>
+                </h3>
+                <p>สร้างห้องสมุดอัจฉริยะ ให้ AI ตอบคำถามจากคู่มือบริษัท เอกสารนโยบาย หรือฐานข้อมูลภายใน</p>
+            </div>
+
+            <div class="use-case">
+                <h3>
+                    🚀 "Content Automation"
+                    <span class="badge">Integration</span>
+                </h3>
+                <p>เชื่อมต่อกับระบบอื่นผ่าน API เพื่อโพสต์โซเชียลหรืองานแอดมินแบบอัตโนมัติ</p>
+            </div>
+
+            <div class="use-case">
+                <h3>
+                    🧠 "Local Brain"
+                    <span class="badge">Offline</span>
+                </h3>
+                <p>ใช้ AI ทำงานได้แม้ในที่ที่ไม่มีอินเทอร์เน็ต เหมาะกับการเดินทางหรือทำงานนอกสถานที่</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 8: Summary -->
+    <section id="slide8" class="slide slide-final">
+        <span class="slide-number" style="color: rgba(255,255,255,0.5);">08 / 08</span>
+        <div class="slide-content">
+            <h2>บทสรุป</h2>
+            <p class="subtitle">Open Claw ไม่ใช่แค่เครื่องมือแชท</p>
+            <p style="font-size: 1.75rem; margin-bottom: 1rem;">
+                แต่คือ <strong style="color: #60a5fa;">"ระบบปฏิบัติการ AI"</strong> ส่วนตัว
+            </p>
+            <p style="font-size: 1.25rem; color: rgba(255,255,255,0.8); max-width: 600px; margin: 0 auto;">
+                เริ่มต้นวันนี้ เพื่อการทำงานที่ฉลาดและปลอดภัยกว่าเดิม
+            </p>
+            <a href="#slide1" class="cta-button">
+                <i class="fas fa-arrow-up"></i> กลับไปด้านบน
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>🦅 Open Claw Presentation · สร้างด้วย ❤️ · 2026</p>
+    </footer>
+
+    <script>
+        // Active navigation highlighting
+        const sections = document.querySelectorAll('.slide');
+        const navLinks = document.querySelectorAll('.nav-links a');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= sectionTop - 200) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
